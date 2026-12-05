@@ -1,5 +1,5 @@
 import * as db from '../db.js';
-import { setSound } from '../fx.js';
+import { setSound, setHaptics } from '../fx.js';
 import { editPlayer } from './players.js';
 import { t } from '../i18n.js';
 import { html, esc, avatar, $, $$, toast, confirmBox, fmtDate } from './common.js';
@@ -47,6 +47,9 @@ export async function render(view) {
       <div class="card stack">
         <div class="section-title" style="margin:0">${t('Sound')}</div>
         <div class="seg" id="sound"><button data-v="1" class="${s.sound ? 'on' : ''}">${t('On')}</button><button data-v="0" class="${!s.sound ? 'on' : ''}">${t('Off')}</button></div>
+        <div class="section-title" style="margin:8px 0 0">${t('Vibration')}</div>
+        <div class="seg" id="haptics"><button data-v="1" class="${s.haptics ? 'on' : ''}">${t('On')}</button><button data-v="0" class="${!s.haptics ? 'on' : ''}">${t('Off')}</button></div>
+        <div class="muted" style="font-size:14px">${t('Short buzz on every tap, on phones and tablets that support it (Android yes, iPhone and iPad no). Every tap also lights up the button.')}</div>
         <div class="section-title" style="margin:8px 0 0">${t('Storage')}</div>
         <div class="muted">${t('{n} finished games are stored on this tablet.', { n: games.length })}
           ${persisted ? t('Storage is marked as persistent.') : t('The browser has not marked storage as persistent, so make a backup now and then.')}</div>
@@ -74,6 +77,12 @@ export async function render(view) {
     const on = b.dataset.v === '1';
     await db.saveSettings({ sound: on });
     setSound(on);
+    render(view);
+  }));
+  $$('#haptics button', view).forEach((b) => (b.onclick = async () => {
+    const on = b.dataset.v === '1';
+    await db.saveSettings({ haptics: on });
+    setHaptics(on);
     render(view);
   }));
   $('#export', view).onclick = () => exportAll().then(() => toast(t('Backup downloaded')));

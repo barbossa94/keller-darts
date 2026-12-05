@@ -183,6 +183,23 @@ const DE = {
   'Delete everything': 'Alles löschen',
   'All data deleted': 'Alle Daten gelöscht',
   'OK': 'OK',
+  'Vibration': 'Vibration',
+  'Short buzz on every tap, on phones and tablets that support it (Android yes, iPhone and iPad no). Every tap also lights up the button.': 'Kurzes Vibrieren bei jedem Tippen, auf Geräten, die das können (Android ja, iPhone und iPad nein). Jeder Knopf leuchtet beim Tippen außerdem kurz auf.',
+  '{n} players': '{n} Spieler',
+  'Sort by this': 'Danach sortieren',
+  'Tap a column name to see what it means.': 'Tippe auf einen Spaltennamen, um zu sehen, was er bedeutet.',
+  'G': 'Sp',
+  'W': 'S',
+  'Avg': 'Ø',
+  'Out': 'Fin.',
+  'Max': 'Max',
+  'Finished games this player took part in.': 'Fertig gespielte Spiele, bei denen der Spieler dabei war.',
+  'Games this player won (the whole match, not single legs).': 'Gewonnene Spiele (das ganze Match, nicht einzelne Legs).',
+  'Share of games won: wins divided by games.': 'Anteil gewonnener Spiele: Siege geteilt durch Spiele.',
+  'Average points per turn of three darts, over every dart thrown. 60 means a typical turn scores 60.': 'Durchschnittliche Punkte pro Aufnahme mit drei Darts, über alle geworfenen Darts. 60 heißt: eine typische Aufnahme bringt 60 Punkte.',
+  'Highest total of the three darts of one turn. 180 is the maximum (three triple 20s).': 'Höchste Summe der drei Darts einer Aufnahme. 180 ist das Maximum (dreimal Triple 20).',
+  'Highest score finished in one turn, the points that were left when the player checked out. 170 is the maximum.': 'Höchster Rest, den der Spieler in einer Aufnahme ausgecheckt hat. 170 ist das Maximum.',
+  'Turns with three triple 20s.': 'Aufnahmen mit dreimal Triple 20.',
 };
 
 const KEY = 'kd-lang';

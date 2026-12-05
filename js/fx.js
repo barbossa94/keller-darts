@@ -3,6 +3,21 @@ let ctx = null;
 let enabled = true;
 export const setSound = (on) => { enabled = on; };
 
+// Press feedback: a short buzz (Android) and a glow drawn over the pressed control.
+// The glow lives outside the screen markup, so it survives the instant re-render after a tap.
+let haptics = true;
+export const setHaptics = (on) => { haptics = on; };
+export function pressFeedback(el) {
+  if (haptics && navigator.vibrate) { try { navigator.vibrate(12); } catch {} }
+  const r = el.getBoundingClientRect();
+  if (!r.width) return;
+  const fx = document.createElement('div');
+  fx.className = 'tapfx';
+  fx.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(el).borderRadius}`;
+  document.body.appendChild(fx);
+  setTimeout(() => fx.remove(), 400);
+}
+
 function tone(freq, start, dur, type = 'sine', gain = 0.18) {
   if (!enabled) return;
   ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();

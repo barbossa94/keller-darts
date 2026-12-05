@@ -1,6 +1,6 @@
 // Hash router. Each screen exports render(view, param) and may return a cleanup function.
 import * as db from './db.js';
-import { setSound } from './fx.js';
+import { setSound, setHaptics, pressFeedback } from './fx.js';
 import { t, getLang, setLang } from './i18n.js';
 import * as home from './ui/home.js';
 import * as players from './ui/players.js';
@@ -43,9 +43,15 @@ document.querySelectorAll('[data-lang]').forEach((b) => (b.onclick = () => {
 }));
 
 window.addEventListener('hashchange', route);
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('button, a.btn, .nav a, .player-card, .mini-row, tr[data-id], label.btn');
+  if (el && !el.disabled) pressFeedback(el);
+}, { passive: true });
 (async () => {
   translateShell();
-  setSound((await db.settings()).sound);
+  const cfg = await db.settings();
+  setSound(cfg.sound);
+  setHaptics(cfg.haptics);
   db.persist();
   route();
 })();

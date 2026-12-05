@@ -243,7 +243,8 @@ body.playing main { max-width: none; padding: 16px; height: 100vh; height: 100dv
 
 /* Leaderboard */
 .board-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--line); background: var(--panel); }
-table.board { width: 100%; border-collapse: collapse; min-width: 860px; }
+table.board { width: 100%; border-collapse: collapse; }
+table.board th .short { display: none; }
 table.board th {
   text-align: right; padding: 14px 14px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em;
   color: var(--muted); border-bottom: 1px solid var(--line-2); cursor: pointer; white-space: nowrap; position: sticky; top: 0; background: var(--panel);
@@ -399,11 +400,61 @@ canvas.confetti { position: fixed; inset: 0; z-index: 65; pointer-events: none; 
 .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
 .empty-state h2 { color: var(--chalk); font-size: 32px; margin-bottom: 8px; text-transform: uppercase; }
 
+/* Narrow screens: slimmer player cards, the colour strip stands in for the photo */
+@media (max-width: 700px) {
+  .scoreboard .sb-item .avatar { display: none; }
+  .scoreboard .sb-item { border-left: 4px solid var(--c); }
+}
+@media (max-width: 700px) and (min-width: 561px) {
+  .play .scoreboard { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+}
+
+/* Press feedback (drawn over the control, survives the re-render after a tap) */
+.tapfx { position: fixed; z-index: 999; pointer-events: none; background: rgba(227, 154, 98, 0.32); box-shadow: 0 0 0 2px var(--brass-2), 0 0 18px rgba(227, 154, 98, 0.6); animation: tapfx 0.35s ease-out forwards; }
+@keyframes tapfx { from { opacity: 1; } to { opacity: 0; transform: scale(1.03); } }
+
+/* Setup: start button stays visible while the player list scrolls */
+.start-bar {
+  position: sticky; bottom: 12px; z-index: 15; margin-top: 16px;
+  display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px;
+  background: rgba(26, 29, 32, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--line-2); border-radius: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.start-sum { flex: 1; font-family: var(--display); font-size: 22px; font-weight: 700; line-height: 1.1; }
+.start-sum small { display: block; font-family: var(--body); font-size: 13px; font-weight: 600; color: var(--muted); }
+.start-bar .btn { flex: none; }
+
+/* Leaderboard fits the width: short headers, tighter cells */
+@media (max-width: 900px) {
+  table.board th .full { display: none; }
+  table.board th .short { display: inline; }
+  table.board th { padding: 12px 8px; letter-spacing: 0.04em; }
+  table.board td { padding: 10px 8px; font-size: 15px; }
+  table.board td.rank { width: 32px; font-size: 20px; }
+  table.board td.rating { font-size: 20px; }
+  .who { gap: 8px; font-size: 15px; }
+  .who .avatar { --size: 32px; }
+}
+@media (max-width: 520px) {
+  table.board th { padding: 10px 3px; font-size: 10px; letter-spacing: 0; }
+  table.board td { padding: 8px 3px; font-size: 13px; }
+  table.board td.rank { width: 22px; font-size: 16px; }
+  table.board td.rating { font-size: 16px; }
+  .who { font-size: 13px; overflow-wrap: anywhere; }
+  .who .avatar { display: none; }
+  .who .tag { display: none; }
+}
+
 /* Responsive */
 @media (max-width: 1100px) {
   .play { grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(0, 1fr); }
-  .scoreboard { grid-column: span 2; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
-  .sb-item { min-width: 230px; }
+  /* Players wrap into rows, never sideways; past two rows the list scrolls up and down */
+  .scoreboard { grid-column: span 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px; overflow-x: hidden; overflow-y: auto; max-height: 112px; padding: 0 2px 0 0; }
+  .sb-item { min-width: 0; padding: 6px 10px; gap: 8px; border-radius: 12px; }
+  .sb-item .avatar { --size: 34px; }
+  .sb-item .name { font-size: 15px; }
+  .sb-item .name small { font-size: 11px; }
+  .sb-item .rem { font-size: 28px; }
   .hero { grid-template-columns: 1fr; }
   .setup { grid-template-columns: 1fr; }
   .sticky { position: static; }
@@ -443,7 +494,7 @@ canvas.confetti { position: fixed; inset: 0; z-index: 65; pointer-events: none; 
 @media (max-height: 640px) and (min-width: 700px) {
   body.playing main { padding: 10px; }
   .play { grid-template-columns: minmax(170px, 240px) minmax(0, 1fr) minmax(320px, 420px); grid-template-rows: minmax(0, 1fr); gap: 10px; }
-  .scoreboard { grid-column: auto; flex-direction: column; overflow-x: hidden; overflow-y: auto; padding-bottom: 0; }
+  .scoreboard { grid-column: auto; grid-template-columns: minmax(0, 1fr); align-content: start; max-height: none; overflow-x: hidden; overflow-y: auto; padding-bottom: 0; }
   .sb-item { min-width: 0; padding: 6px 8px; }
   .sb-item .avatar { --size: 34px; }
   .sb-item .rem { font-size: 26px; }
@@ -468,9 +519,10 @@ canvas.confetti { position: fixed; inset: 0; z-index: 65; pointer-events: none; 
   /* Play screen: keep score and keypad on one phone screen */
   body.playing main { padding: 10px; }
   .play { gap: 10px; }
-  .sb-item { min-width: 190px; padding: 8px 10px; }
-  .sb-item .avatar { --size: 36px; }
-  .sb-item .rem { font-size: 28px; }
+  .scoreboard { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); max-height: 136px; }
+  .sb-item { padding: 4px 8px; gap: 6px; }
+  .sb-item .name { font-size: 14px; }
+  .sb-item .rem { font-size: 24px; }
   .stage { padding: 62px 16px 12px; gap: 4px 16px; border-radius: 20px; }
   .stage .avatar { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--pc), 0 10px 30px rgba(0,0,0,0.5); }
   .stage .meta { gap: 14px; font-size: 13px; }

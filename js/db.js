@@ -63,7 +63,7 @@ export const getCurrent = () => get('meta', 'current');
 export const setCurrent = (game) => put('meta', game, 'current');
 export const clearCurrent = () => del('meta', 'current');
 
-const DEFAULT_SETTINGS = { doubleOut: false, legs: 1, sound: true, inputMode: 'total' };
+const DEFAULT_SETTINGS = { doubleOut: false, legs: 1, sound: true, haptics: true, inputMode: 'total' };
 export async function settings() {
   return { ...DEFAULT_SETTINGS, ...((await get('meta', 'settings')) || {}) };
 }

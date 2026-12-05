@@ -45,8 +45,11 @@ export async function render(view, preselect) {
             <div class="seg" id="out"><button data-v="0" class="${!doubleOut ? 'on' : ''}">${t('Straight out')}</button><button data-v="1" class="${doubleOut ? 'on' : ''}">${t('Double out')}</button></div></div>
           <div class="field"><label>${t('Legs to win')}</label>
             <div class="seg" id="legs">${[1, 2, 3, 4].map((n) => `<button data-v="${n}" class="${legs === n ? 'on' : ''}">${n === 1 ? t('1 leg') : t('{n} legs', { n })}</button>`)}</div></div>
-          <button class="btn btn-primary btn-lg" id="start" ${order.length ? '' : 'disabled'}>${t('Game on')}</button>
         </div>
+      </div>
+      <div class="start-bar">
+        <span class="start-sum">${order.length ? t('{n} players', { n: order.length }) : t('Nobody picked yet.')}<small>${doubleOut ? t('Double out') : t('Straight out')} · ${legs === 1 ? t('1 leg') : t('{n} legs', { n: legs })}</small></span>
+        <button class="btn btn-primary btn-lg" id="start" ${order.length ? '' : 'disabled'}>${t('Game on')}</button>
       </div>`;
 
     $$('.player-card[data-id]', view).forEach((b) => (b.onclick = () => {
