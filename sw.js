@@ -1,5 +1,5 @@
 // Service worker: precaches the whole app, so after the first load it runs fully offline.
-const VERSION = 'kd-v6';
+const VERSION = 'kd-v8';
 const FILES = [
   './',
   'index.html',
@@ -28,8 +28,16 @@ const FILES = [
   'js/ui/settings.js',
 ];
 
+// A new release is noticed when this file changes (raise VERSION). The browser then installs
+// the new version in the background: every file is downloaded fresh (cache: 'reload', no time
+// limit, so weak basement Wi-Fi only makes it slower, never half old). Once all files are in,
+// the new version takes over and the app reloads itself once (see js/app.js).
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(VERSION)
+      .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -40,20 +48,14 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Network first, so app updates show up right away; the cache answers when offline
-// or when the network is too slow (weak basement Wi-Fi). no-cache skips the browser's
-// HTTP cache, so a new release is never hidden behind GitHub Pages' 10 minute caching.
-const timeout = (ms) => new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms));
-
+// Every file comes from this version's own complete copy: instant, works offline, and old
+// and new files are never mixed. Anything not in the copy goes to the network.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    Promise.race([fetch(e.request.url, { cache: 'no-cache' }), timeout(2500)]).then((res) => {
-      if (res.ok) {
-        const copy = res.clone();
-        caches.open(VERSION).then((c) => c.put(e.request, copy));
-      }
-      return res;
-    }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || caches.match('index.html')))
+    caches.open(VERSION).then((c) => c.match(e.request, { ignoreSearch: true })).then((hit) => {
+      if (hit) return hit;
+      return fetch(e.request).catch(() => (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()));
+    })
   );
 });

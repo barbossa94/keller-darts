@@ -56,6 +56,20 @@ document.addEventListener('pointerdown', (e) => {
   route();
 })();
 
+// Updates: look for a new release on every start and whenever the app comes back to the
+// screen. When a new version has fully downloaded and takes over, reload once to show it.
+// (Players and games live in IndexedDB, an update never touches them.)
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return;
+    reloading = true;
+    // Never reload in the middle of typing a score: wait until the play screen is left or idle.
+    const go = () => location.reload();
+    if (location.hash.startsWith('#/play')) setTimeout(go, 1500); else go();
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {});
 }

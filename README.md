@@ -29,7 +29,7 @@ Every player starts with 5 "virtual legs" at the basement's average. A newcomer 
 
 The app is hosted on GitHub Pages (repo `barbossa94/keller-darts`, branch `main`). Only the app code is there. Players, photos and games never leave the device: every phone or tablet keeps its own data. The camera and offline mode need HTTPS, which Pages provides. After the first visit the app runs offline.
 
-To publish a change: commit and push to `main`, wait about a minute, then reopen the app twice (the first open fetches the update). Raise `VERSION` in `sw.js` with every release.
+To publish a change: raise `VERSION` in `sw.js`, commit and push to `main`. The app checks for a new release every time it is opened or comes back to the screen, downloads all files in the background (slow Wi-Fi only makes this slower) and then reloads itself once. The running version is shown at the bottom of Settings. Updates never touch players or games. Never use the browser's "clear site data": that deletes them.
 
 1. Open the address on the tablet or phone:
    - **Android (Chrome)**: menu ⋮ → *Install app* / *Add to Home screen*.

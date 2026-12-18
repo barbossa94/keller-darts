@@ -131,6 +131,7 @@ const DE = {
   'Confirm leg': 'Leg bestätigen',
   '↶ Go back, wrong input': '↶ Zurück, falsch getippt',
   'Info': 'Info',
+  'App version': 'App-Version',
   'Tap ⓘ or a column name to see how it is calculated.': 'Tippe auf ⓘ oder einen Spaltennamen, um zu sehen, wie er berechnet wird.',
   'Last visit undone': 'Letzte Aufnahme zurückgenommen',
   'Winner': 'Sieger',

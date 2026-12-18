@@ -71,7 +71,9 @@ export async function render(view) {
         ${games.slice(-6).reverse().map((g) => `<div class="muted">${t('{date}: {n} players, {mode}', { date: fmtDate(g.finishedAt), n: g.playerIds.length, mode: g.legsToWin > 1 ? t('first to {n}', { n: g.legsToWin }) : t('single leg') })}${g.doubleOut ? t(', double out') : ''}</div>`).join('') || `<div class="muted">${t('None yet.')}</div>`}
         <button class="btn btn-ghost btn-sm" id="wipe" style="align-self:flex-start;color:var(--red-2)">${t('Delete all data')}</button>
       </div>
+      <p class="muted" style="text-align:center;margin-top:24px;font-size:13px">${t('App version')} <b id="appver">…</b></p>
     </div>`;
+  if (window.caches) caches.keys().then((k) => { const v = k.filter((x) => x.startsWith('kd-v')).sort((a, b) => parseInt(a.slice(4)) - parseInt(b.slice(4))).pop(); const el = view.querySelector('#appver'); if (el) el.textContent = v ? v.replace('kd-v', '') : '-'; });
 
   $$('#sound button', view).forEach((b) => (b.onclick = async () => {
     const on = b.dataset.v === '1';
