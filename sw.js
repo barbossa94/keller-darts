@@ -1,5 +1,5 @@
 // Service worker: precaches the whole app, so after the first load it runs fully offline.
-const VERSION = 'kd-v8';
+const VERSION = 'kd-v9';
 const FILES = [
   './',
   'index.html',
@@ -33,9 +33,12 @@ const FILES = [
 // limit, so weak basement Wi-Fi only makes it slower, never half old). Once all files are in,
 // the new version takes over and the app reloads itself once (see js/app.js).
 self.addEventListener('install', (e) => {
+  // Each file on its own: one file failing on weak Wi-Fi must not stop the install
+  // (it is fetched again the first time the app asks for it).
   e.waitUntil(
     caches.open(VERSION)
-      .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))
+      .then((c) => Promise.all(FILES.map((f) =>
+        fetch(new Request(f, { cache: 'reload' })).then((r) => (r.ok ? c.put(f, r) : null)).catch(() => null))))
       .then(() => self.skipWaiting())
   );
 });
@@ -55,7 +58,10 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     caches.open(VERSION).then((c) => c.match(e.request, { ignoreSearch: true })).then((hit) => {
       if (hit) return hit;
-      return fetch(e.request).catch(() => (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()));
+      return fetch(e.request).then((res) => {
+        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
+        return res;
+      }).catch(() => (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()));
     })
   );
 });
