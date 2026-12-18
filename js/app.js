@@ -53,8 +53,9 @@ document.addEventListener('pointerdown', (e) => {
   setSound(cfg.sound);
   setHaptics(cfg.haptics);
   db.persist();
-  route();
-})();
+  await route();
+  window.__kdReady = true;
+})().catch((e) => window.__kdFail && window.__kdFail(e && e.message));
 
 // Updates: look for a new release on every start and whenever the app comes back to the
 // screen. When a new version has fully downloaded and takes over, reload once to show it.

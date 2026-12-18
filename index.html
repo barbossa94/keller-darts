@@ -32,6 +32,30 @@
   </header>
   <main id="view"></main>
   <div id="overlay-root"></div>
+  <script>
+    // Safety net: if the app does not start, or a script error happens, show a bar with the
+    // error and a Repair button (repair.html reloads the app files, players and games stay).
+    (function () {
+      var shown = false;
+      function bar(msg) {
+        if (shown) return; shown = true;
+        var de = (localStorage.getItem('kd-lang') || 'de') === 'de';
+        var b = document.createElement('div');
+        b.id = 'kd-fail';
+        b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:10000;padding:14px 16px;border-radius:16px;background:#5a1d1d;color:#fff;font:16px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.6);display:flex;gap:12px;align-items:center;flex-wrap:wrap';
+        b.innerHTML = '<div style="flex:1;min-width:200px"><b>' + (de ? 'Die App hängt.' : 'The app is stuck.') + '</b> ' +
+          (de ? 'Reparieren lädt die App-Dateien neu. Spieler und Spiele bleiben erhalten.' : 'Repair reloads the app files. Players and games are kept.') +
+          '<div class="kd-err" style="opacity:.7;font-size:12px;margin-top:4px;word-break:break-word"></div></div>' +
+          '<a href="repair.html" style="background:#fff;color:#5a1d1d;font-weight:700;padding:12px 18px;border-radius:12px;text-decoration:none">' + (de ? 'Reparieren' : 'Repair') + '</a>';
+        b.querySelector('.kd-err').textContent = String(msg || '').slice(0, 300);
+        document.body.appendChild(b);
+      }
+      window.__kdFail = bar;
+      window.addEventListener('error', function (e) { bar(e.message + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '')); });
+      window.addEventListener('unhandledrejection', function (e) { bar(e.reason && (e.reason.message || e.reason)); });
+      setTimeout(function () { if (!window.__kdReady) bar('Start timeout'); }, 8000);
+    })();
+  </script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
