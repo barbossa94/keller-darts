@@ -410,8 +410,8 @@ canvas.confetti { position: fixed; inset: 0; z-index: 65; pointer-events: none; 
 }
 
 /* Press feedback (drawn over the control, survives the re-render after a tap) */
-.tapfx { position: fixed; z-index: 999; pointer-events: none; background: rgba(227, 154, 98, 0.32); box-shadow: 0 0 0 2px var(--brass-2), 0 0 18px rgba(227, 154, 98, 0.6); animation: tapfx 0.35s ease-out forwards; }
-@keyframes tapfx { from { opacity: 1; } to { opacity: 0; transform: scale(1.03); } }
+.tapfx { position: fixed; z-index: 999; pointer-events: none; background: rgba(240, 175, 115, 0.5); box-shadow: 0 0 0 3px var(--brass-2), 0 0 24px rgba(227, 154, 98, 0.8); animation: tapfx 0.45s ease-out forwards; }
+@keyframes tapfx { 0%, 35% { opacity: 1; } 100% { opacity: 0; transform: scale(1.04); } }
 
 /* Setup: start button stays visible while the player list scrolls */
 .start-bar {
@@ -420,12 +420,22 @@ canvas.confetti { position: fixed; inset: 0; z-index: 65; pointer-events: none; 
   background: rgba(26, 29, 32, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--line-2); border-radius: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
-.start-sum { flex: 1; font-family: var(--display); font-size: 22px; font-weight: 700; line-height: 1.1; }
-.start-sum small { display: block; font-family: var(--body); font-size: 13px; font-weight: 600; color: var(--muted); }
-.start-bar .btn { flex: none; }
+.start-opts { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.start-opts .seg button { min-height: 46px; padding: 0 14px; }
+.start-bar #start { flex: none; flex-direction: column; gap: 0; line-height: 1.1; min-width: 170px; }
+.start-bar #start small { font-family: var(--body); font-size: 12px; font-weight: 600; opacity: 0.75; }
+
+/* Setup: smaller player cards so more fit on one screen */
+.setup .player-grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
+.setup .player-card { padding: 12px 6px 10px; gap: 6px; border-radius: 16px; }
+.setup .player-card .avatar { --size: 64px; }
+.setup .player-card .name { font-size: 17px; overflow-wrap: anywhere; line-height: 1.1; }
+.setup .player-card.add { min-height: 0; }
+.setup .player-card.add .plus { width: 48px; height: 48px; font-size: 30px; }
+.setup .player-card .badge-order { width: 26px; height: 26px; top: 6px; left: 6px; font-size: 14px; }
 
 /* Leaderboard fits the width: short headers, tighter cells */
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   table.board th .full { display: none; }
   table.board th .short { display: inline; }
   table.board th { padding: 12px 8px; letter-spacing: 0.04em; }
@@ -548,3 +558,22 @@ canvas.confetti { position: fixed; inset: 0; z-index: 65; pointer-events: none; 
   .keypad .key { min-height: 48px; }
   .stage .last-visits { display: none; }
 }
+/* Setup on phones: three cards per row, compact option bar */
+@media (max-width: 560px) {
+  .setup .player-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .setup .player-card .avatar { --size: 52px; }
+  .setup .player-card .name { font-size: 15px; }
+  .start-bar { flex-wrap: wrap; padding: 8px; gap: 8px; bottom: 8px; }
+  .start-opts { flex-basis: 100%; gap: 6px; }
+  .start-opts .seg { flex: 1 1 auto; }
+  .start-opts .seg button { flex: 1; min-height: 40px; padding: 0 8px; font-size: 13px; }
+  .start-bar #start { flex: 1; min-height: 52px; }
+}
+/* Checkout confirmation */
+.confirm-out h2 { margin-bottom: 4px; }
+.confirm-out .big { font-family: var(--display); font-size: 64px; font-weight: 700; color: var(--green-2); line-height: 1; margin: 8px 0; }
+.confirm-out .row { justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+/* Leaderboard: info marker on every column */
+table.board th[data-s] { cursor: pointer; }
+.info-i { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 4px; border-radius: 50%; border: 1px solid currentColor; font: italic 700 11px/1 Georgia, serif; text-transform: none; letter-spacing: 0; vertical-align: 1px; opacity: 0.85; }
+@media (max-width: 520px) { .info-i { display: grid; width: 13px; height: 13px; font-size: 9px; margin: 0 auto 3px; } table.board th[data-s] { vertical-align: bottom; } table.board th[data-s] .info-i { order: -1; } }

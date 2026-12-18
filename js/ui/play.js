@@ -136,28 +136,41 @@ export async function render(view) {
     if (forceCheckout && !j.checkout) return;
     let used = 3;
     if (j.checkout) {
-      const min = minDarts(score, game.doubleOut);
-      if (min < 3) {
-        used = await askDarts(min);
-        if (!used) return;
-      }
+      used = await confirmOut({ score, min: minDarts(score, game.doubleOut) });
+      if (!used) { entry = ''; draw(); return; }
     }
     pushVisit({ score, darts: used, bust: j.bust, checkout: j.checkout });
   };
 
-  const askDarts = (min) => new Promise((resolve) => {
+  // Every checkout is confirmed first, so a mistyped finish can be taken back.
+  // min: fewest darts possible (offers 1/2/3), fixed: dart count already known. Resolves 0 for "go back".
+  const confirmOut = ({ score, min = 3, fixed = 0 }) => new Promise((resolve) => {
     let pick = 0;
-    const m = modal(html`<h2>${t('Checked out!')}</h2><p class="muted">${t('How many darts did it take?')}</p>
-      <div class="row" style="justify-content:center;margin-top:16px">${[1, 2, 3].filter((n) => n >= min).map((n) => `<button class="btn btn-primary btn-lg" data-n="${n}" style="min-width:110px">${n}</button>`)}</div>`,
+    const name = pm.get(state.current)?.name || '';
+    const winsGame = state.legWins[state.current] + 1 >= game.legsToWin;
+    const choices = fixed ? [] : [1, 2, 3].filter((n) => n >= min);
+    const m = modal(html`<div class="confirm-out" style="text-align:center">
+      <h2>${t('{name} checks out', { name: esc(name) })}</h2>
+      <div class="big">${score}</div>
+      <p class="muted">${winsGame ? t('This wins the game.') : t('This wins the leg.')}${choices.length > 1 ? ' ' + t('Tap how many darts it took to confirm.') : ''}</p>
+      <div class="row">${choices.length > 1
+        ? choices.map((n) => `<button class="btn btn-primary btn-lg" data-n="${n}" style="min-width:96px">${n}</button>`).join('')
+        : `<button class="btn btn-primary btn-lg" data-n="${fixed || 3}">${winsGame ? t('Confirm win') : t('Confirm leg')}</button>`}</div>
+      <div class="row"><button class="btn btn-lg btn-ghost" data-back="1">${t('↶ Go back, wrong input')}</button></div></div>`,
       { onClose: () => resolve(pick) });
-    m.el.addEventListener('click', (e) => { const n = e.target.closest('[data-n]')?.dataset.n; if (n) { pick = +n; m.close(); } });
+    m.el.addEventListener('click', (e) => {
+      const n = e.target.closest('[data-n]')?.dataset.n;
+      if (n) { pick = +n; m.close(); }
+      else if (e.target.closest('[data-back]')) m.close();
+    });
   });
 
-  const submitDarts = () => {
+  const submitDarts = async () => {
     const rem = state.remaining[state.current];
     const j = judgeDarts(rem, darts, game.doubleOut);
     const used = darts.slice(0, j.used);
     const score = used.reduce((a, d) => a + dartValue(d), 0);
+    if (j.checkout && !(await confirmOut({ score, fixed: used.length }))) { darts.pop(); draw(); return; }
     pushVisit({ score, darts: j.checkout ? used.length : 3, bust: j.bust, checkout: j.checkout, throws: used.map(dartLabel) });
   };
 

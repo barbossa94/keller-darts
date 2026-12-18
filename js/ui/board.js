@@ -7,7 +7,7 @@ import { html, esc, avatar, $$, modal } from './common.js';
 const COLS = [
   { key: 'games', label: 'Games', short: 'G', info: 'Finished games this player took part in.' },
   { key: 'wins', label: 'Wins', short: 'W', info: 'Games this player won (the whole match, not single legs).' },
-  { key: 'winRate', label: 'Win %', short: 'Win %', fmt: (v) => `${Math.round(v * 100)}%`, info: 'Share of games won: wins divided by games.' },
+  { key: 'winRate', label: 'Win %', short: '%', fmt: (v) => `${Math.round(v * 100)}%`, info: 'Share of games won: wins divided by games.' },
   { key: 'avg', label: '3-dart avg', short: 'Avg', fmt: fmt1, info: 'Average points per turn of three darts, over every dart thrown. 60 means a typical turn scores 60.' },
   { key: 'rating', label: 'Rating', short: 'Rating', fmt: fmt1, cls: 'rating', info: 'RATING_EXPLAIN' },
   { key: 'bestVisit', label: 'Max 3-dart', short: 'Max', info: 'Highest total of the three darts of one turn. 180 is the maximum (three triple 20s).' },
@@ -33,7 +33,7 @@ export async function render(view) {
       </div>
       ${rows.length ? html`
         <div class="board-wrap"><table class="board">
-          <thead><tr><th class="l">#</th><th class="l">${t('Player')}</th>${COLS.map((c) => `<th data-s="${c.key}" class="${sortKey === c.key ? 'on' : ''}"><span class="full">${t(c.label)}</span><span class="short">${t(c.short)}</span>${sortKey === c.key ? ' ▾' : ''}</th>`)}</tr></thead>
+          <thead><tr><th class="l">#</th><th class="l">${t('Player')}</th>${COLS.map((c) => `<th data-s="${c.key}" class="${sortKey === c.key ? 'on' : ''}"><i class="info-i" aria-label="${t('Info')}">i</i><span class="full">${t(c.label)}</span><span class="short">${t(c.short)}</span>${sortKey === c.key ? '▾' : ''}</th>`)}</tr></thead>
           <tbody>${rows.map((s, i) => {
             const p = pm.get(s.id);
             return html`<tr class="top${i + 1}" data-id="${s.id}"><td class="rank">${i + 1}</td>
@@ -41,7 +41,7 @@ export async function render(view) {
               ${COLS.map((c) => `<td class="${c.cls || ''}">${c.fmt ? c.fmt(s[c.key]) : s[c.key]}</td>`)}</tr>`;
           })}</tbody>
         </table></div>
-        <p class="explain" style="margin-top:12px">${t('Tap a column name to see what it means.')}</p>
+        <p class="explain" style="margin-top:12px">${t('Tap ⓘ or a column name to see how it is calculated.')}</p>
         <p class="explain" style="margin-top:8px">
           <b class="brass">${t('How the rating works.')}</b>
           ${t('RATING_EXPLAIN', { k: PRIOR_LEGS, avg: fmt1(houseAvg), r: ROOKIE_LEGS, g: totalGames })}

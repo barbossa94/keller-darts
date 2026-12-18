@@ -1,5 +1,5 @@
 // Service worker: precaches the whole app, so after the first load it runs fully offline.
-const VERSION = 'kd-v5';
+const VERSION = 'kd-v6';
 const FILES = [
   './',
   'index.html',
@@ -41,13 +41,14 @@ self.addEventListener('activate', (e) => {
 });
 
 // Network first, so app updates show up right away; the cache answers when offline
-// or when the network is too slow (weak basement Wi-Fi).
+// or when the network is too slow (weak basement Wi-Fi). no-cache skips the browser's
+// HTTP cache, so a new release is never hidden behind GitHub Pages' 10 minute caching.
 const timeout = (ms) => new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms));
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    Promise.race([fetch(e.request), timeout(2500)]).then((res) => {
+    Promise.race([fetch(e.request.url, { cache: 'no-cache' }), timeout(2500)]).then((res) => {
       if (res.ok) {
         const copy = res.clone();
         caches.open(VERSION).then((c) => c.put(e.request, copy));
